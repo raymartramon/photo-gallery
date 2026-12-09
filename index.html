@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Gallery</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 1.5rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; max-width: 1100px; margin: 0 auto 1.5rem; }
+    button, .dl-btn { background: #38bdf8; color: #0f172a; border: none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 1100px; margin: 0 auto 1.5rem; }
+    .tab { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .tab.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    #uploadBox { display: none; background: #1e293b; padding: 1rem; border-radius: 10px; max-width: 1100px; margin: 0 auto 1.5rem; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    #status { max-width: 1100px; margin: 0 auto 1rem; color: #94a3b8; font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; max-width: 1100px; margin: 0 auto; }
+    .card { background: #1e293b; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 210px; object-fit: cover; background: #020617; cursor: pointer; }
+    .meta { padding: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .name { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; flex-direction: column; gap: 1rem; padding: 1rem; z-index: 50; }
+    #lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Photo Gallery</h1>
+    <button id="loginBtn" onclick="signIn()">Admin Login (Upload)</button>
+  </header>
+
+  <div class="tabs" id="albumTabs"></div>
+
+  <div id="uploadBox">
+    <input type="file" id="picker" accept="image/*" multiple />
+    <button id="uploadBtn" onclick="uploadFiles()">Upload to Current Folder</button>
+    <span id="uploadMsg"></span>
+  </div>
+
+  <div id="status">Loading albums...</div>
+  <div class="grid" id="grid"></div>
+
+  <div id="lightbox" onclick="if(event.target===this) closeBox()">
+    <img id="boxImg" src="" alt="" />
+    <div style="display:flex; gap:1rem;">
+      <a id="boxDl" class="dl-btn" href="#" target="_blank" rel="noopener">Download Full Photo</a>
+      <button onclick="closeBox()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // PASTE YOUR 3 KEYS INSIDE THE QUOTES BELOW
+    const ROOT_FOLDER_ID = 'YOUR_FOLDER_ID';
+    const API_KEY        = 'YOUR_API_KEY';
+    const CLIENT_ID      = 'YOUR_CLIENT_ID';
+
+    let tokenClient, accessToken = null;
+    let activeFolderId = ROOT_FOLDER_ID;
+
+    window.onload = () => {
+      loadAlbums();
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: (res) => {
+          if (res.access_token) {
+            accessToken = res.access_token;
+            document.getElementById('uploadBox').style.display = 'flex';
+            document.getElementById('loginBtn').textContent = 'Admin Connected';
+          }
+        }
+      });
+    };
+
+    function signIn() {
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    async function loadAlbums() {
+      const tabs = document.getElementById('albumTabs');
+      const q = encodeURIComponent(`'${ROOT_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=name&key=${API_KEY}`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Error reading Drive folder');
+
+        const folders = [{ id: ROOT_FOLDER_ID, name: 'Main Folder' }, ...(data.files || [])];
+        tabs.innerHTML = '';
+        folders.forEach((folder, index) => {
+          const btn = document.createElement('button');
+          btn.className = 'tab' + (index === 0 ? ' active' : '');
+          btn.textContent = folder.name;
+          btn.onclick = () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            activeFolderId = folder.id;
+            fetchPhotos(folder.id);
+          };
+          tabs.appendChild(btn);
+        });
+        fetchPhotos(ROOT_FOLDER_ID);
+      } catch (e) {
+        document.getElementById('status').textContent = e.message;
+      }
+    }
+
+    async function fetchPhotos(folderId) {
+      const status = document.getElementById('status');
+      const grid = document.getElementById('grid');
+      status.textContent = 'Loading photos...';
+      const q = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'image/' and trashed = false`);
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,thumbnailLink)&orderBy=createdTime desc&pageSize=100&key=${API_KEY}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Error loading photos');
+
+        grid.innerHTML = '';
+        if (!data.files.length) {
+          status.textContent = 'No photos in this folder yet.';
+          return;
+        }
+        status.textContent = `${data.files.length} photo(s)`;
+
+        data.files.forEach(f => {
+          const preview = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+/, '=s1000') : `https://drive.google.com/thumbnail?id=${f.id}&sz=w1000`;
+          const dl = `https://drive.google.com/uc?export=download&id=${f.id}`;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <img src="${preview}" alt="${f.name}" loading="lazy" onclick="openBox('${preview}','${dl}')" />
+            <div class="meta">
+              <span class="name" title="${f.name}">${f.name}</span>
+              <a class="dl-btn" href="${dl}" target="_blank" rel="noopener">Download</a>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        status.textContent = e.message;
+      }
+    }
+
+    function openBox(src, dl) {
+      document.getElementById('boxImg').src = src;
+      document.getElementById('boxDl').href = dl;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+    function closeBox() {
+      document.getElementById('lightbox').style.display = 'none';
+    }
+
+    async function uploadFiles() {
+      const files = document.getElementById('picker').files;
+      const msg = document.getElementById('uploadMsg');
+      const btn = document.getElementById('uploadBtn');
+      if (!files.length || !accessToken) return;
+
+      btn.disabled = true;
+      for (let i = 0; i < files.length; i++) {
+        msg.textContent = `Uploading ${i + 1}/${files.length}...`;
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify({ name: files[i].name, parents: [activeFolderId] })], { type: 'application/json' }));
+        form.append('file', files[i]);
+
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}` },
+          body: form
+        });
+        if (!res.ok) {
+          msg.textContent = 'Upload failed. Make sure you signed in with your Drive owner Gmail.';
+          btn.disabled = false;
+          return;
+        }
+      }
+      msg.textContent = 'Done!';
+      document.getElementById('picker').value = '';
+      btn.disabled = false;
+      fetchPhotos(activeFolderId);
+    }
+  </script>
+</body>
+</html>
