@@ -182,18 +182,6 @@
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
-        <a
-          id="lightboxDownload"
-          href="#"
-          target="_blank"
-          rel="noopener"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500 sm:text-sm"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          <span>Download</span>
-        </a>
         <button
           type="button"
           onclick="closeLightbox()"
@@ -541,21 +529,7 @@
         titleSpan.title = item.name;
         titleSpan.textContent = item.name;
 
-        const dlLink = document.createElement('a');
-        dlLink.href = item.downloadUrl;
-        dlLink.target = '_blank';
-        dlLink.rel = 'noopener';
-        dlLink.setAttribute('aria-label', `Download ${item.name}`);
-        dlLink.className = 'inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700';
-        dlLink.innerHTML = `
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          <span>Download</span>
-        `;
-
         footer.appendChild(titleSpan);
-        footer.appendChild(dlLink);
 
         card.appendChild(mediaButton);
         card.appendChild(footer);
@@ -582,7 +556,6 @@
       const badgeEl = document.getElementById('lightboxBadge');
       const titleEl = document.getElementById('lightboxTitle');
       const indexEl = document.getElementById('lightboxIndex');
-      const downloadEl = document.getElementById('lightboxDownload');
       const imgEl = document.getElementById('lightboxImg');
       const vidEl = document.getElementById('lightboxVid');
       const prevBtn = document.getElementById('prevBtn');
@@ -590,7 +563,6 @@
 
       titleEl.textContent = item.name;
       indexEl.textContent = `${lightboxIndex + 1} of ${filteredMediaItems.length}`;
-      downloadEl.href = item.downloadUrl;
 
       prevBtn.disabled = filteredMediaItems.length <= 1;
       nextBtn.disabled = filteredMediaItems.length <= 1;
