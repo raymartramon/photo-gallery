@@ -3,118 +3,349 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo & Video Gallery</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>CP S07 Photo Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 1.5rem; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; max-width: 1100px; margin: 0 auto 1.5rem; }
-    button, .dl-btn { background: #38bdf8; color: #0f172a; border: none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 1100px; margin: 0 auto 1.5rem; }
-    .tab { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
-    .tab.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    #uploadBox { display: none; background: #1e293b; padding: 1rem; border-radius: 10px; max-width: 1100px; margin: 0 auto 1.5rem; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-    #status { max-width: 1100px; margin: 0 auto 1rem; color: #94a3b8; font-size: 0.9rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; max-width: 1100px; margin: 0 auto; }
-    .card { background: #1e293b; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-    .thumb-wrap { position: relative; width: 100%; height: 210px; background: #020617; cursor: pointer; }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .video-badge { position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 6px; border: 1px solid #334155; }
-    .meta { padding: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-    .name { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); justify-content: center; align-items: center; flex-direction: column; gap: 1rem; padding: 1rem; z-index: 50; }
-    #lightbox img, #lightbox iframe { max-width: 92vw; max-height: 80vh; border-radius: 8px; border: none; }
-    #lightbox iframe { width: 85vw; height: 75vh; background: #000; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf7f2;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.06), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(217, 119, 6, 0.06), transparent 38%);
+      color: #292524;
+      min-height: 100vh;
+    }
+
+    /* Custom subtle scrollbars for album tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-950">
 
-  <header>
-    <h1>Photo &amp; Video Gallery</h1>
-    <button id="loginBtn" onclick="signIn()">Admin Login (Upload)</button>
+  <!-- Sticky Warm Paper Header -->
+  <header class="sticky top-0 z-30 border-b border-stone-200/90 bg-[#faf7f2]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex min-w-0 items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-amber-600 text-white shadow-md shadow-rose-900/15">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate font-serif text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">CP S07 Photo Gallery</h1>
+          <p class="truncate text-xs font-medium text-stone-500">Our Moments. Our Team. Our Story ❤️</p>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <div class="tabs" id="albumTabs"></div>
+  <!-- Main Workspace Container -->
+  <main class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
 
-  <div id="uploadBox">
-    <input type="file" id="picker" accept="image/*,video/*" multiple />
-    <button id="uploadBtn" onclick="uploadFiles()">Upload to Current Folder</button>
-    <span id="uploadMsg"></span>
-  </div>
+    <!-- Album Folder Tabs Bar -->
+    <section aria-label="Albums" class="mb-5">
+      <div id="albumTabs" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <!-- Populated dynamically from Google Drive folders -->
+      </div>
+    </section>
 
-  <div id="status">Loading albums...</div>
-  <div class="grid" id="grid"></div>
+    <!-- Filter & Search Controls Bar -->
+    <section aria-label="Filter and search" class="mb-6 rounded-2xl border border-stone-200/90 bg-white/85 p-3 shadow-sm backdrop-blur-md sm:p-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Media Type Filter Pills -->
+        <div class="inline-flex items-center rounded-xl border border-stone-200 bg-stone-100/90 p-1" role="group" aria-label="Media type filter">
+          <button
+            id="filter-all"
+            type="button"
+            onclick="setMediaFilter('all')"
+            class="filter-btn rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm"
+          >
+            All <span id="count-all" class="ml-1 opacity-85">(0)</span>
+          </button>
+          <button
+            id="filter-photo"
+            type="button"
+            onclick="setMediaFilter('photo')"
+            class="filter-btn rounded-lg px-3.5 py-1.5 text-xs font-medium text-stone-600 transition hover:text-stone-900 sm:text-sm"
+          >
+            Photos <span id="count-photo" class="ml-1 opacity-75">(0)</span>
+          </button>
+          <button
+            id="filter-video"
+            type="button"
+            onclick="setMediaFilter('video')"
+            class="filter-btn rounded-lg px-3.5 py-1.5 text-xs font-medium text-stone-600 transition hover:text-stone-900 sm:text-sm"
+          >
+            Videos <span id="count-video" class="ml-1 opacity-75">(0)</span>
+          </button>
+        </div>
 
-  <div id="lightbox" onclick="if(event.target===this) closeBox()">
-    <img id="boxImg" src="" alt="" style="display:none;" />
-    <iframe id="boxVid" src="" allow="autoplay; fullscreen" style="display:none;"></iframe>
-    <div style="display:flex; gap:1rem;">
-      <a id="boxDl" class="dl-btn" href="#" target="_blank" rel="noopener">Download Original File</a>
-      <button onclick="closeBox()">Close</button>
+        <!-- Search Input with Clear Button -->
+        <div class="relative w-full sm:max-w-xs md:max-w-sm">
+          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-stone-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="handleSearchInput()"
+            placeholder="Search filename..."
+            aria-label="Search filename"
+            class="w-full rounded-xl border border-stone-200 bg-stone-50/90 py-2 pl-10 pr-9 text-sm text-stone-800 placeholder-stone-400 outline-none transition focus:border-rose-500/70 focus:bg-white focus:ring-2 focus:ring-rose-500/15"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            onclick="clearSearch()"
+            aria-label="Clear search"
+            class="absolute inset-y-0 right-2.5 hidden items-center text-stone-400 hover:text-stone-700"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status & Summary Line -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/70 pt-2.5 text-xs text-stone-500">
+        <span id="status">Loading albums...</span>
+        <span id="countSummary" class="text-stone-400"></span>
+      </div>
+    </section>
+
+    <!-- Natural-Height Masonry Media Grid -->
+    <section aria-label="Gallery items">
+      <div id="grid" class="columns-1 gap-5 space-y-5 sm:columns-2 md:columns-3 lg:columns-4"></div>
+
+      <!-- Empty / Error State Card -->
+      <div id="emptyState" class="hidden flex-col items-center justify-center rounded-2xl border border-stone-200/90 bg-white/80 px-6 py-16 text-center shadow-sm">
+        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+        </div>
+        <h2 id="emptyTitle" class="font-serif text-lg font-semibold text-stone-800">No items found</h2>
+        <p id="emptyDesc" class="mt-1 max-w-md text-xs text-stone-500 sm:text-sm">Try switching album tabs, changing the filter, or clearing your search term.</p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          onclick="resetFilters()"
+          class="mt-4 hidden rounded-xl border border-stone-200 bg-stone-100 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+        >
+          Reset Filters &amp; Search
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal Viewer -->
+  <div
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Media preview"
+    onclick="if (event.target === this) closeLightbox();"
+    class="fixed inset-0 z-50 hidden flex-col items-center justify-between bg-stone-950/92 p-3 backdrop-blur-xl sm:p-6"
+  >
+    <!-- Top Bar -->
+    <div class="flex w-full max-w-6xl items-center justify-between gap-3 rounded-2xl border border-stone-800/80 bg-stone-900/90 px-4 py-2.5">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span id="lightboxBadge" class="shrink-0 rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-400/30">PHOTO</span>
+        <div class="min-w-0">
+          <p id="lightboxTitle" class="truncate text-sm font-semibold text-stone-100">Filename</p>
+          <p id="lightboxIndex" class="text-xs text-stone-400">1 / 1</p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a
+          id="lightboxDownload"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 sm:text-sm"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span>Download</span>
+        </a>
+        <button
+          type="button"
+          onclick="closeLightbox()"
+          aria-label="Close viewer"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-700 bg-stone-800 text-stone-200 transition hover:bg-stone-700 hover:text-white"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Stage with Previous / Next Controls -->
+    <div class="relative my-3 flex w-full max-w-6xl flex-1 items-center justify-center overflow-hidden">
+      <button
+        id="prevBtn"
+        type="button"
+        onclick="navigateLightbox(-1)"
+        aria-label="Previous item"
+        class="absolute left-1 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-stone-700/80 bg-stone-900/85 text-white shadow-xl backdrop-blur-md transition hover:border-rose-400/60 hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-30 sm:left-3 sm:h-12 sm:w-12"
+      >
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <img
+        id="lightboxImg"
+        src=""
+        alt=""
+        class="hidden max-h-[74vh] max-w-[82vw] rounded-2xl border border-stone-800/80 object-contain shadow-2xl"
+      />
+
+      <iframe
+        id="lightboxVid"
+        src=""
+        allow="autoplay; fullscreen"
+        allowfullscreen
+        class="hidden h-[70vh] w-[84vw] max-w-4xl rounded-2xl border border-stone-800/80 bg-black shadow-2xl"
+      ></iframe>
+
+      <button
+        id="nextBtn"
+        type="button"
+        onclick="navigateLightbox(1)"
+        aria-label="Next item"
+        class="absolute right-1 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-stone-700/80 bg-stone-900/85 text-white shadow-xl backdrop-blur-md transition hover:border-rose-400/60 hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-30 sm:right-3 sm:h-12 sm:w-12"
+      >
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Keyboard Hint -->
+    <div class="text-center text-xs text-stone-400">
+      Use <span class="rounded bg-stone-800 px-1.5 py-0.5 text-stone-200">←</span> and <span class="rounded bg-stone-800 px-1.5 py-0.5 text-stone-200">→</span> arrow keys to navigate · <span class="rounded bg-stone-800 px-1.5 py-0.5 text-stone-200">Esc</span> to close
     </div>
   </div>
 
   <script>
+    // Google Drive configuration
     const ROOT_FOLDER_ID = '1UWZvV9Cuih3z6UOaJWazBSq34-TtwYTP';
     const API_KEY        = 'AIzaSyC7y6ANQQQbzQ0oWNGrEhAMpXdS_Bq6P3M';
-    const CLIENT_ID      = '745424363524-564lvvmj2grr0jihrt6bo33rd970joo5.apps.googleusercontent.com';
 
-    let tokenClient, accessToken = null;
+    // Application state
     let activeFolderId = ROOT_FOLDER_ID;
+    let activeFolderName = 'Main Folder';
+    let folderMediaItems = [];      // All fetched items in active folder
+    let filteredMediaItems = [];    // Filtered by media type + search query
+    let currentMediaFilter = 'all'; // 'all' | 'photo' | 'video'
+    let currentSearchQuery = '';
+    let lightboxIndex = -1;
 
-    window.onload = () => {
+    // Initialize gallery on page load
+    window.addEventListener('DOMContentLoaded', () => {
       loadAlbums();
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID,
-        scope: 'https://www.googleapis.com/auth/drive.file',
-        callback: (res) => {
-          if (res.access_token) {
-            accessToken = res.access_token;
-            document.getElementById('uploadBox').style.display = 'flex';
-            document.getElementById('loginBtn').textContent = 'Admin Connected';
-          }
-        }
-      });
-    };
+    });
 
-    function signIn() {
-      tokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    async function loadAlbums() {
-      const tabs = document.getElementById('albumTabs');
-      const q = encodeURIComponent(`'${ROOT_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
-      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=name&pageSize=1000&key=${API_KEY}`;
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Error reading Drive folder');
-
-        const folders = [{ id: ROOT_FOLDER_ID, name: 'Main Folder' }, ...(data.files || [])];
-        tabs.innerHTML = '';
-        folders.forEach((folder, index) => {
-          const btn = document.createElement('button');
-          btn.className = 'tab' + (index === 0 ? ' active' : '');
-          btn.textContent = folder.name;
-          btn.onclick = () => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            btn.classList.add('active');
-            activeFolderId = folder.id;
-            fetchMedia(folder.id);
-          };
-          tabs.appendChild(btn);
-        });
-        fetchMedia(ROOT_FOLDER_ID);
-      } catch (e) {
-        document.getElementById('status').textContent = e.message;
+    function setStatus(message, type = 'loading') {
+      const statusEl = document.getElementById('status');
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      if (type === 'error') {
+        statusEl.className = 'text-rose-600 font-medium';
+      } else if (type === 'ready') {
+        statusEl.className = 'text-stone-600 font-medium';
+      } else {
+        statusEl.className = 'text-rose-600 animate-pulse font-medium';
       }
     }
 
+    function getActiveTabClass() {
+      return 'shrink-0 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-rose-900/15 transition sm:text-sm';
+    }
+
+    function getInactiveTabClass() {
+      return 'shrink-0 rounded-xl border border-stone-200 bg-white/80 px-4 py-2 text-xs font-medium text-stone-600 transition hover:border-stone-300 hover:bg-white hover:text-stone-900 sm:text-sm';
+    }
+
+    // Fetch root folder + immediate subfolders as album tabs
+    async function loadAlbums() {
+      const tabsEl = document.getElementById('albumTabs');
+      setStatus('Loading albums...');
+
+      const q = encodeURIComponent(`'${ROOT_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=name&pageSize=1000&key=${API_KEY}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Could not load Drive folders');
+
+        const folders = [{ id: ROOT_FOLDER_ID, name: 'Main Folder' }, ...(data.files || [])];
+        tabsEl.innerHTML = '';
+
+        folders.forEach((folder, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = index === 0 ? getActiveTabClass() : getInactiveTabClass();
+          btn.textContent = folder.name;
+          btn.onclick = () => {
+            Array.from(tabsEl.children).forEach((child) => {
+              child.className = getInactiveTabClass();
+            });
+            btn.className = getActiveTabClass();
+            activeFolderId = folder.id;
+            activeFolderName = folder.name;
+            fetchMedia(folder.id);
+          };
+          tabsEl.appendChild(btn);
+        });
+
+        activeFolderId = ROOT_FOLDER_ID;
+        activeFolderName = 'Main Folder';
+        await fetchMedia(ROOT_FOLDER_ID);
+      } catch (err) {
+        console.error(err);
+        setStatus(`Error: ${err.message}`, 'error');
+        showEmptyState('Unable to connect to Google Drive', err.message, false);
+      }
+    }
+
+    // Fetch all photos and videos in the active folder across all pages
     async function fetchMedia(folderId) {
-      const status = document.getElementById('status');
-      const grid = document.getElementById('grid');
-      status.textContent = 'Loading photos and videos...';
+      setStatus(`Loading media in ${activeFolderName}...`);
+      document.getElementById('countSummary').textContent = '';
+      document.getElementById('grid').innerHTML = '';
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('emptyState').classList.remove('flex');
+
       const q = encodeURIComponent(`'${folderId}' in parents and (mimeType contains 'image/' or mimeType contains 'video/') and trashed = false`);
 
       try {
@@ -122,7 +353,7 @@
         let pageToken = '';
 
         do {
-          const pageParam = pageToken ? `&pageToken=${pageToken}` : '';
+          const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
           const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,thumbnailLink)&orderBy=createdTime desc&pageSize=1000${pageParam}&key=${API_KEY}`;
           const res = await fetch(url);
           const data = await res.json();
@@ -132,97 +363,290 @@
           pageToken = data.nextPageToken || '';
         } while (pageToken);
 
-        grid.innerHTML = '';
-        if (!allFiles.length) {
-          status.textContent = 'No photos or videos in this folder yet.';
-          return;
-        }
-        status.textContent = `${allFiles.length} item(s)`;
+        folderMediaItems = allFiles.map((file) => {
+          const isVideo = Boolean(file.mimeType && file.mimeType.startsWith('video/'));
+          const thumbBase = file.thumbnailLink
+            ? file.thumbnailLink.replace(/=s\d+/, '=s900')
+            : `https://drive.google.com/thumbnail?id=${encodeURIComponent(file.id)}&sz=w900`;
+          const fullImageUrl = file.thumbnailLink
+            ? file.thumbnailLink.replace(/=s\d+/, '=s1600')
+            : `https://drive.google.com/thumbnail?id=${encodeURIComponent(file.id)}&sz=w1600`;
 
-        allFiles.forEach(f => {
-          const isVideo = f.mimeType && f.mimeType.startsWith('video/');
-          const preview = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+/, '=s1000') : `https://drive.google.com/thumbnail?id=${f.id}&sz=w1000`;
-          const dl = `https://drive.google.com/uc?export=download&id=${f.id}`;
-          const card = document.createElement('div');
-          card.className = 'card';
-
-          const thumbWrap = document.createElement('div');
-          thumbWrap.className = 'thumb-wrap';
-          thumbWrap.onclick = () => openBox(f.id, preview, dl, isVideo);
-          thumbWrap.innerHTML = `
-            <img src="${preview}" alt="${f.name}" loading="lazy" />
-            ${isVideo ? '<span class="video-badge">▶ VIDEO</span>' : ''}
-          `;
-
-          const meta = document.createElement('div');
-          meta.className = 'meta';
-          meta.innerHTML = `
-            <span class="name" title="${f.name}">${f.name}</span>
-            <a class="dl-btn" href="${dl}" target="_blank" rel="noopener">Download</a>
-          `;
-
-          card.appendChild(thumbWrap);
-          card.appendChild(meta);
-          grid.appendChild(card);
+          return {
+            id: file.id,
+            name: file.name,
+            isVideo,
+            previewUrl: thumbBase,
+            fullImageUrl,
+            embedUrl: `https://drive.google.com/file/d/${encodeURIComponent(file.id)}/preview`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${encodeURIComponent(file.id)}`,
+          };
         });
-      } catch (e) {
-        status.textContent = e.message;
+
+        updateMediaCounts();
+        applyFiltersAndRender();
+      } catch (err) {
+        console.error(err);
+        setStatus(`Error: ${err.message}`, 'error');
+        showEmptyState('Could not load photos or videos', err.message, false);
       }
     }
 
-    function openBox(id, src, dl, isVideo) {
-      const img = document.getElementById('boxImg');
-      const vid = document.getElementById('boxVid');
-      if (isVideo) {
-        img.style.display = 'none';
-        img.src = '';
-        vid.style.display = 'block';
-        vid.src = `https://drive.google.com/file/d/${id}/preview`;
+    function updateMediaCounts() {
+      const total = folderMediaItems.length;
+      const photos = folderMediaItems.filter((item) => !item.isVideo).length;
+      const videos = folderMediaItems.filter((item) => item.isVideo).length;
+
+      const countAllEl = document.getElementById('count-all');
+      const countPhotoEl = document.getElementById('count-photo');
+      const countVideoEl = document.getElementById('count-video');
+
+      if (countAllEl) countAllEl.textContent = `(${total})`;
+      if (countPhotoEl) countPhotoEl.textContent = `(${photos})`;
+      if (countVideoEl) countVideoEl.textContent = `(${videos})`;
+    }
+
+    function setMediaFilter(filterType) {
+      currentMediaFilter = filterType;
+      const types = ['all', 'photo', 'video'];
+      types.forEach((t) => {
+        const btn = document.getElementById(`filter-${t}`);
+        if (!btn) return;
+        if (t === filterType) {
+          btn.className = 'filter-btn rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm';
+        } else {
+          btn.className = 'filter-btn rounded-lg px-3.5 py-1.5 text-xs font-medium text-stone-600 transition hover:text-stone-900 sm:text-sm';
+        }
+      });
+      applyFiltersAndRender();
+    }
+
+    function handleSearchInput() {
+      const inputEl = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      currentSearchQuery = inputEl.value.trim().toLowerCase();
+
+      if (currentSearchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+        clearBtn.classList.add('flex');
       } else {
-        vid.style.display = 'none';
-        vid.src = '';
-        img.style.display = 'block';
-        img.src = src;
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('flex');
       }
-      document.getElementById('boxDl').href = dl;
-      document.getElementById('lightbox').style.display = 'flex';
+      applyFiltersAndRender();
     }
 
-    function closeBox() {
-      document.getElementById('boxImg').src = '';
-      document.getElementById('boxVid').src = '';
-      document.getElementById('lightbox').style.display = 'none';
+    function clearSearch() {
+      const inputEl = document.getElementById('searchInput');
+      inputEl.value = '';
+      handleSearchInput();
+      inputEl.focus();
     }
 
-    async function uploadFiles() {
-      const files = document.getElementById('picker').files;
-      const msg = document.getElementById('uploadMsg');
-      const btn = document.getElementById('uploadBtn');
-      if (!files.length || !accessToken) return;
+    function resetFilters() {
+      const inputEl = document.getElementById('searchInput');
+      inputEl.value = '';
+      currentSearchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('clearSearchBtn').classList.remove('flex');
+      setMediaFilter('all');
+    }
 
-      btn.disabled = true;
-      for (let i = 0; i < files.length; i++) {
-        msg.textContent = `Uploading ${i + 1}/${files.length}...`;
-        const form = new FormData();
-        form.append('metadata', new Blob([JSON.stringify({ name: files[i].name, parents: [activeFolderId] })], { type: 'application/json' }));
-        form.append('file', files[i]);
+    function showEmptyState(title, description, showReset) {
+      const emptyEl = document.getElementById('emptyState');
+      document.getElementById('emptyTitle').textContent = title;
+      document.getElementById('emptyDesc').textContent = description;
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      if (showReset) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+      emptyEl.classList.remove('hidden');
+      emptyEl.classList.add('flex');
+    }
 
-        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${accessToken}` },
-          body: form
-        });
-        if (!res.ok) {
-          msg.textContent = 'Upload failed. Make sure you signed in with your Drive owner Gmail.';
-          btn.disabled = false;
-          return;
+    function applyFiltersAndRender() {
+      filteredMediaItems = folderMediaItems.filter((item) => {
+        if (currentMediaFilter === 'photo' && item.isVideo) return false;
+        if (currentMediaFilter === 'video' && !item.isVideo) return false;
+        if (currentSearchQuery && !item.name.toLowerCase().includes(currentSearchQuery)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('grid');
+      const emptyEl = document.getElementById('emptyState');
+      grid.innerHTML = '';
+
+      const totalCount = folderMediaItems.length;
+      const shownCount = filteredMediaItems.length;
+
+      setStatus(`${activeFolderName} · Ready`, 'ready');
+      document.getElementById('countSummary').textContent =
+        shownCount === totalCount
+          ? `Showing ${shownCount} item${shownCount === 1 ? '' : 's'}`
+          : `Showing ${shownCount} of ${totalCount} item${totalCount === 1 ? '' : 's'}`;
+
+      if (shownCount === 0) {
+        const hasActiveFilter = currentMediaFilter !== 'all' || currentSearchQuery.length > 0;
+        showEmptyState(
+          hasActiveFilter ? 'No matching photos or videos' : 'This folder is empty',
+          hasActiveFilter
+            ? 'No items matched your active filter or search query in this album.'
+            : 'There are no photos or videos in this Google Drive folder yet.',
+          hasActiveFilter
+        );
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      emptyEl.classList.remove('flex');
+
+      filteredMediaItems.forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = 'group relative mb-5 break-inside-avoid flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-rose-300 hover:shadow-xl hover:shadow-stone-900/10';
+
+        const mediaButton = document.createElement('button');
+        mediaButton.type = 'button';
+        mediaButton.onclick = () => openLightbox(index);
+        mediaButton.setAttribute('aria-label', `Open ${item.name}`);
+        mediaButton.className = 'relative block w-full overflow-hidden bg-stone-100 text-left focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500';
+
+        const img = document.createElement('img');
+        img.src = item.previewUrl;
+        img.alt = item.name;
+        img.loading = 'lazy';
+        img.className = 'block h-auto w-full transition duration-500 group-hover:scale-[1.03]';
+        img.onerror = function () {
+          if (!this.dataset.fallbackUsed) {
+            this.dataset.fallbackUsed = '1';
+            this.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(item.id)}&sz=w800`;
+          }
+        };
+
+        mediaButton.appendChild(img);
+
+        if (item.isVideo) {
+          const badge = document.createElement('span');
+          badge.className = 'absolute left-3 top-3 inline-flex items-center gap-1 rounded-lg border border-amber-300/60 bg-stone-900/85 px-2.5 py-1 text-[11px] font-bold tracking-wide text-amber-300 shadow-sm backdrop-blur-md';
+          badge.innerHTML = '<span>▶</span><span>VIDEO</span>';
+          mediaButton.appendChild(badge);
         }
-      }
-      msg.textContent = 'Done!';
-      document.getElementById('picker').value = '';
-      btn.disabled = false;
-      fetchMedia(activeFolderId);
+
+        const footer = document.createElement('div');
+        footer.className = 'flex items-center justify-between gap-2.5 border-t border-stone-100 bg-white px-3.5 py-3';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'min-w-0 flex-1 truncate text-xs font-medium text-stone-700 sm:text-sm';
+        titleSpan.title = item.name;
+        titleSpan.textContent = item.name;
+
+        const dlLink = document.createElement('a');
+        dlLink.href = item.downloadUrl;
+        dlLink.target = '_blank';
+        dlLink.rel = 'noopener';
+        dlLink.title = `Download ${item.name}`;
+        dlLink.className = 'inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:border-rose-600 hover:bg-rose-600 hover:text-white';
+        dlLink.innerHTML = `
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span>Download</span>
+        `;
+
+        footer.appendChild(titleSpan);
+        footer.appendChild(dlLink);
+
+        card.appendChild(mediaButton);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
     }
+
+    // Lightbox modal viewer with Next / Previous support
+    function openLightbox(index) {
+      if (index < 0 || index >= filteredMediaItems.length) return;
+      lightboxIndex = index;
+      renderLightboxItem();
+
+      const modal = document.getElementById('lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderLightboxItem() {
+      const item = filteredMediaItems[lightboxIndex];
+      if (!item) return;
+
+      const badgeEl = document.getElementById('lightboxBadge');
+      const titleEl = document.getElementById('lightboxTitle');
+      const indexEl = document.getElementById('lightboxIndex');
+      const dlEl = document.getElementById('lightboxDownload');
+      const imgEl = document.getElementById('lightboxImg');
+      const vidEl = document.getElementById('lightboxVid');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      titleEl.textContent = item.name;
+      indexEl.textContent = `${lightboxIndex + 1} of ${filteredMediaItems.length}`;
+      dlEl.href = item.downloadUrl;
+
+      prevBtn.disabled = filteredMediaItems.length <= 1;
+      nextBtn.disabled = filteredMediaItems.length <= 1;
+
+      if (item.isVideo) {
+        badgeEl.textContent = 'VIDEO';
+        badgeEl.className = 'shrink-0 rounded-lg bg-amber-400/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/30';
+        imgEl.classList.add('hidden');
+        imgEl.src = '';
+        vidEl.classList.remove('hidden');
+        vidEl.src = item.embedUrl;
+      } else {
+        badgeEl.textContent = 'PHOTO';
+        badgeEl.className = 'shrink-0 rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-400/30';
+        vidEl.classList.add('hidden');
+        vidEl.src = '';
+        imgEl.classList.remove('hidden');
+        imgEl.src = item.fullImageUrl;
+        imgEl.alt = item.name;
+        imgEl.onerror = function () {
+          this.onerror = null;
+          this.src = item.previewUrl;
+        };
+      }
+    }
+
+    function navigateLightbox(step) {
+      if (filteredMediaItems.length <= 1) return;
+      lightboxIndex = (lightboxIndex + step + filteredMediaItems.length) % filteredMediaItems.length;
+      renderLightboxItem();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox');
+      const imgEl = document.getElementById('lightboxImg');
+      const vidEl = document.getElementById('lightboxVid');
+
+      imgEl.src = '';
+      vidEl.src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      lightboxIndex = -1;
+    }
+
+    // Keyboard navigation when lightbox is active
+    document.addEventListener('keydown', (event) => {
+      if (lightboxIndex === -1) return;
+      if (event.key === 'Escape') {
+        closeLightbox();
+      } else if (event.key === 'ArrowLeft') {
+        navigateLightbox(-1);
+      } else if (event.key === 'ArrowRight') {
+        navigateLightbox(1);
+      }
+    });
   </script>
 </body>
 </html>
